@@ -1,0 +1,24 @@
+{
+  "name": "catbox-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "catbox-api \u2014 a clean guest uploader for one file host, SfileX-style UI.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "next": "15.5.2",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.14.0",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "typescript": "5.9.2"
+  }
+}
