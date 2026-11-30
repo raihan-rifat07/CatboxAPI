@@ -1,8 +1,8 @@
 {
   "name": "catbox-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "catbox-api \u2014 a clean guest uploader for one file host, SfileX-style UI.",
+  "description": "A dark, mono guest uploader for catbox.moe \u2014 huge type, orange accent, stat card, Sfile-inspired but its own design.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

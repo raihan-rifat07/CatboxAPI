@@ -1,8 +1,6 @@
 # Catbox — guest file uploader
 
-A clean, minimal guest uploader for **https://catbox.moe**, with the SfileX
-design (same layout, fonts and upload card as the SfileUploaderAPI suite —
-hero, floating glass nav, upload card, feature grid).
+A clean, dark guest uploader for **https://catbox.moe** — huge type, orange accent, stat card, Sfile-inspired but its own design.
 
 - Guest upload, no account, no API key.
 - Guest cap: **200 MB** per file. Files stay unless inactive / abuse-reported.
