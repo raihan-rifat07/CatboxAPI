@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { sileo } from "sileo";
 import { CheckCircle2, Copy, FileUp, LoaderCircle, ShieldCheck, Sparkles, UploadCloud, X } from "lucide-react";
 
 const MAX = 200 * 1024 * 1024;
@@ -27,21 +28,30 @@ export function UploadPanel() {
   function choose(next: File | null) {
     if (!next) return;
     setUrl(""); setDeleteUrl(""); setMessage("");
-    if (next.size > MAX) { setStage("error"); setMessage("This guest profile is capped at 200 MB."); return; }
+    if (next.size > MAX) { setStage("error"); setMessage("This guest profile is capped at 200 MB."); sileo.error({ title: "File too large", description: "This guest profile is capped at 200 MB." }); return; }
     const blocked = validateFile(next.name);
-    if (blocked) { setStage("error"); setMessage(blocked); return; }
+    if (blocked) { setStage("error"); setMessage(blocked); sileo.error({ title: blocked }); return; }
     setFile(next); setStage("idle"); setProgress(0);
   }
 
   async function startUpload() {
     if (!file || busy) return;
     setStage("uploading"); setProgress(30); setMessage(""); setUrl(""); setDeleteUrl("");
-    try {
+    const task = (async () => {
       const form = new FormData();
       form.set("file", file, file.name);
       const res = await fetch("/api/upload", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Upload failed");
+      return data;
+    })();
+    sileo.promise(task, {
+      loading: { title: `Uploading ${file.name}…` },
+      success: { title: "Upload complete", description: "Your direct link is ready." },
+      error: (e) => ({ title: e instanceof Error ? e.message : "Upload failed", description: "Check the file and try again." }),
+    });
+    try {
+      const data = await task;
       setUrl(data.shareUrl || data.directUrl || "");
       if (data.deleteUrl) setDeleteUrl(data.deleteUrl);
       setProgress(100); setStage("done");
@@ -52,8 +62,13 @@ export function UploadPanel() {
   }
 
   async function copy(text: string) {
-    await navigator.clipboard.writeText(text);
-    setMessage("Link copied.");
+    try {
+      await navigator.clipboard.writeText(text);
+      setMessage("Link copied.");
+      sileo.success({ title: "Copied to clipboard" });
+    } catch {
+      sileo.error({ title: "Copy failed", description: "Select the link and copy it manually." });
+    }
   }
 
   return (
