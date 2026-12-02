@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withStats } from "@/src/lib/stats-logger";
 import { catboxUpload, CATBOX_MAX_BYTES } from "@/src/lib/catbox-client";
 export const runtime = "nodejs";
 
 // Guest upload for Catbox — one multipart POST:
 //   POST /api/upload  (form: file, expireSeconds? for tmpfiles)
 //   -> { ok, shareUrl, directUrl?, deleteUrl?, pageUrl?, note? }
-export async function POST(req: NextRequest) {
+export const POST = withStats("catbox", "/api/upload", async (req: NextRequest) => {
   try {
     const form = await req.formData();
     const file = form.get("file");
@@ -19,4 +20,4 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Upload failed" }, { status: 502 });
   }
-}
+});
