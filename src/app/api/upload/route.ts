@@ -4,8 +4,8 @@ import { catboxUpload, CATBOX_MAX_BYTES } from "@/src/lib/catbox-client";
 export const runtime = "nodejs";
 
 // Guest upload for Catbox — one multipart POST:
-//   POST /api/upload  (form: file, expireSeconds? for tmpfiles)
-//   -> { ok, shareUrl, directUrl?, deleteUrl?, pageUrl?, note? }
+//   POST /api/upload  (form: file)
+//   -> { ok, shareUrl, directUrl, note? }
 export const POST = withStats("catbox", "/api/upload", async (req: NextRequest) => {
   try {
     const form = await req.formData();
