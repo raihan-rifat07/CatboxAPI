@@ -1,40 +1,69 @@
-<div align="center">
+<!-- ==================== HEADER ==================== -->
 
-![CatboxAPI banner](docs/banner.png)
+<p align="center">
+  <img src="docs/banner.png" alt="CatboxAPI banner" width="720">
+</p>
 
-# CatboxAPI
+<h1 align="center">CatboxAPI</h1>
 
-**Drop a file. Get a direct link. A clean, dark guest uploader for [catbox.moe](https://catbox.moe) — no account, no API key, up to 200 MB per file.**
+<p align="center">
+  <strong>Drop a file. Get a direct link.</strong>
+</p>
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.5.2-black?style=flat-square&logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19.1.1-61DAFB?style=flat-square&logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
-[![Node](https://img.shields.io/badge/Node-%3E%3D%2020-3c873a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Provider](https://img.shields.io/badge/provider-catbox.moe-FF5C1A?style=flat-square)](https://catbox.moe)
-[![Guest cap](https://img.shields.io/badge/guest%20cap-200%20MB-FF5C1A?style=flat-square)](#features)
-[![Deploy](https://img.shields.io/badge/deploy-Render%20%7C%20Docker-0ea5e9?style=flat-square)](#self-hosting)
+<p align="center">
+  A clean, dark guest uploader for <a href="https://catbox.moe">catbox.moe</a> — no account, no API key, up to 200 MB per file.
+  <br>
+  Built with Next.js, React, and TypeScript. Nothing is stored on this server.
+</p>
 
-[Features](#features) · [API reference](#api-reference) · [Provider protocol](#provider-protocol) · [Architecture](#architecture) · [Self-hosting](#self-hosting) · [Limitations](#limitations) · [Changelog](#changelog)
+<p align="center">
+  <a href="https://github.com/raihan-rifat07/CatboxAPI">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub">
+  </a>
+  <a href="https://catbox.moe">
+    <img src="https://img.shields.io/badge/Provider-catbox.moe-FF5C1A?style=for-the-badge" alt="Provider">
+  </a>
+</p>
 
-</div>
+<p align="center">
+  <img src="https://img.shields.io/github/stars/raihan-rifat07/CatboxAPI?style=for-the-badge&logo=github&label=Stars" alt="Stars">
+  <img src="https://img.shields.io/github/forks/raihan-rifat07/CatboxAPI?style=for-the-badge&logo=github&label=Forks" alt="Forks">
+  <img src="https://img.shields.io/github/issues/raihan-rifat07/CatboxAPI?style=for-the-badge&label=Issues" alt="Issues">
+  <img src="https://img.shields.io/github/last-commit/raihan-rifat07/CatboxAPI?style=for-the-badge&label=Last Commit" alt="Last Commit">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-15.5.2-black?style=flat-square&logo=next.js" alt="Next.js">
+  <img src="https://img.shields.io/badge/React-19.1.1-61DAFB?style=flat-square&logo=react" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-5.9.2-3178C6?style=flat-square&logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Node-%3E%3D%2020-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node">
+  <img src="https://img.shields.io/badge/provider-catbox.moe-FF5C1A?style=flat-square" alt="Provider">
+  <img src="https://img.shields.io/badge/guest%20cap-200%20MB-FF5C1A?style=flat-square" alt="Guest cap">
+  <img src="https://img.shields.io/badge/deploy-Render%20%7C%20Docker-0ea5e9?style=flat-square" alt="Deploy">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#api-reference">API Reference</a> ·
+  <a href="#provider-protocol">Provider Protocol</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#self-hosting">Self-Hosting</a> ·
+  <a href="#limitations">Limitations</a> ·
+  <a href="#changelog">Changelog</a>
+</p>
 
 ---
 
-## Table of contents
+## Screenshots
 
-- [Overview](#overview)
-- [Features](#features)
-- [API reference](#api-reference)
-- [Provider protocol](#provider-protocol)
-- [Architecture](#architecture)
-- [Self-hosting](#self-hosting)
-- [Configuration](#configuration)
-- [Limitations](#limitations)
-- [Changelog](#changelog)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
+![CatboxAPI banner — the app's hero: dark, mono, orange accent](docs/banner.png)
 
----
+The banner above is the app's own hero art (`docs/banner.png`) — dark surfaces, the blue file-check mark, and the tagline "Drop a file. Get a direct link."
+
+> **Live demo:** none linked — the Render service (`catboxapi.onrender.com`) returned 404 on `/` and `/api/health` when checked on 2026-12-05, so no Live Demo button is included rather than linking a dead URL. Deploy it yourself with the [Render blueprint](#self-hosting) and the health check will tell you it is up.
 
 ## Overview
 
@@ -42,9 +71,18 @@ CatboxAPI is a single-purpose guest uploader for [catbox.moe](https://catbox.moe
 
 Every upload returns a **direct file link** (`https://files.catbox.moe/<id>.<ext>`) you can hotlink, embed, or download as bytes. Files stay on Catbox unless inactive or abuse-reported.
 
-> **Live demo:** none linked — the Render service (`catboxapi.onrender.com`) did not return 200 on `/api/health` when checked on 2026-12-01, so no Live Demo button is included rather than linking a dead URL. Deploy it yourself with the [Render blueprint](#self-hosting) and the health check will tell you it is up.
+### Project Highlights
 
----
+| Component | Technology |
+|---|---|
+| Backend | Next.js 15 App Router (TypeScript) |
+| Frontend | React 19, single page, no build-step UI framework |
+| Storage | None — no database, no disk, no accounts |
+| Upload | Catbox guest API (`POST user/api.php`) |
+| File limit | 200 MB per file (guest cap) |
+| Icons | Lucide, no emoji |
+| Toasts | Sileo |
+| Deployment | Render (Docker blueprint) or Docker |
 
 ## Features
 
@@ -85,9 +123,26 @@ Every upload returns a **direct file link** (`https://files.catbox.moe/<id>.<ext
 | Docker | Multi-stage `node:20-alpine` build, Next.js standalone output |
 | Zero required env vars | The provider URL has a sane default; see [Configuration](#configuration) |
 
----
+## Architecture
 
-## API reference
+```mermaid
+flowchart LR
+  subgraph Client
+    UI[Web UI<br/>dark single page · drag & drop · progress · copy]
+  end
+  UI -->|multipart file| API
+  subgraph CatboxAPI - Next.js 15
+    API[POST /api/upload<br/>400 empty · 413 over 200 MB] --> CB[catbox-client.ts<br/>FormData · 120 s timeout]
+    API --> H[GET /api/health]
+  end
+  CB -->|POST user/api.php<br/>reqtype=fileupload| UP[(catbox.moe)]
+  UP -->|200 + plain-text URL| DL[(files.catbox.moe<br/>direct file link)]
+  DL --> UI
+```
+
+No database, no disk storage, no queue — the file streams from the browser through the Next.js route to Catbox in a single request.
+
+## API Reference
 
 Base URL: your deployment, e.g. `http://localhost:3000`.
 
@@ -160,9 +215,7 @@ const res = await fetch("/api/upload", { method: "POST", body: form });
 const data = await res.json(); // { ok, shareUrl, directUrl, note }
 ```
 
----
-
-## Provider protocol
+## Provider Protocol
 
 Catbox's documented user API — no key needed for guest uploads. Implemented in [`src/lib/catbox-client.ts`](src/lib/catbox-client.ts).
 
@@ -177,43 +230,63 @@ Catbox's documented user API — no key needed for guest uploads. Implemented in
 
 **Verification (2026-11-30):** a 68 B test PNG uploaded through the Catbox web form in a real browser returned `https://files.catbox.moe/b93hul.png`, which opened as a direct 1×1 image. The server-side `/api/upload` route follows the documented API exactly but is **not yet verified from a server** — `catbox.moe` and `files.catbox.moe` both time out from the VM used to build this, so the route should work on Render / normal egress but has not been proven there yet.
 
----
+## Technology Stack
 
-## Architecture
+| Technology | Purpose |
+|---|---|
+| Next.js 15 | App Router backend + frontend framework |
+| React 19 | UI |
+| TypeScript 5.9 | Type-safe code |
+| Lucide | Icons |
+| Sileo | Toasts |
+| Docker | Multi-stage production image |
+| Render | Hosting (blueprint) |
 
-```mermaid
-flowchart LR
-  subgraph Client
-    UI[Web UI<br/>dark single page · drag & drop · progress · copy]
-  end
-  UI -->|multipart file| API
-  subgraph CatboxAPI - Next.js 15
-    API[POST /api/upload<br/>400 empty · 413 over 200 MB] --> CB[catbox-client.ts<br/>FormData · 120 s timeout]
-    API --> H[GET /api/health]
-  end
-  CB -->|POST user/api.php<br/>reqtype=fileupload| UP[(catbox.moe)]
-  UP -->|200 + plain-text URL| DL[(files.catbox.moe<br/>direct file link)]
-  DL --> UI
+## Installation
+
+### Requirements
+
+- Node.js 20+
+- npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/raihan-rifat07/CatboxAPI.git
+cd CatboxAPI
 ```
 
-No database, no disk storage, no queue — the file streams from the browser through the Next.js route to Catbox in a single request.
-
----
-
-## Self-hosting
-
-<details>
-<summary><strong>Run locally</strong></summary>
+### 2. Install Dependencies
 
 ```bash
 npm install
+```
+
+### 3. Run Locally
+
+```bash
 npm run dev      # http://localhost:3000
+```
+
+### 4. Production Build
+
+```bash
 npm run build && npm run start
 ```
 
-Requires Node.js 20+.
+## Configuration
 
-</details>
+Everything is optional. A `.env` file in the project root is read by Next.js.
+
+| Variable | Default | Description |
+|---|---|---|
+| `CATBOX_API_URL` | `https://catbox.moe/user/api.php` | Provider endpoint — override only if the provider moves |
+| `CATBOX_TIMEOUT_MS` | `120000` | Upstream request timeout in milliseconds |
+
+`.env.example` shows both variables. No secrets are required: guest uploads need no key, and the optional stats logger (`src/lib/stats-logger.ts`) is env-gated and a no-op without `COLLECTOR_URL` + `STATS_KEY`.
+
+## Self-Hosting
 
 <details>
 <summary><strong>Deploy on Render</strong></summary>
@@ -236,18 +309,48 @@ Multi-stage `node:20-alpine` build; the runner stage ships the Next.js standalon
 
 </details>
 
----
+## Project Structure
 
-## Configuration
+```text
+CatboxAPI/
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── health/route.ts
+│   │   │   └── upload/route.ts
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── components/
+│   │   ├── site-shell.tsx
+│   │   └── upload-panel.tsx
+│   └── lib/
+│       ├── catbox-client.ts
+│       └── stats-logger.ts
+├── public/
+│   ├── favicon.svg
+│   ├── icon.svg
+│   └── robots.txt
+├── docs/
+│   └── banner.png
+├── .env.example
+├── Dockerfile
+├── next.config.mjs
+├── package.json
+├── render.yaml
+└── tsconfig.json
+```
 
-Everything is optional. A `.env` file in the project root is read by Next.js.
+## Testing
 
-| Variable | Default | Description |
-|---|---|---|
-| `CATBOX_API_URL` | `https://catbox.moe/user/api.php` | Provider endpoint — override only if the provider moves |
-| `CATBOX_TIMEOUT_MS` | `120000` | Upstream request timeout in milliseconds |
+There is no automated test suite in this repo. Verify a change with the real checks:
 
----
+```bash
+npm run typecheck   # tsc --noEmit
+npm run build       # next build
+```
+
+Then smoke-test the running app: `GET /api/health` should return `{ ok: true, ... }`, and a real file upload through the UI or `curl -F "file=@test.png"` should return a `files.catbox.moe` URL.
 
 ## Limitations
 
@@ -260,8 +363,6 @@ Everything is optional. A `.env` file in the project root is read by Next.js.
 ### Responsible use
 
 Catbox has its own terms of service and abuse policy. You are responsible for the content uploaded through your instance — do not use it to host illegal, abusive, or infringing material.
-
----
 
 ## Changelog
 
@@ -280,3 +381,19 @@ Catbox has its own terms of service and abuse policy. You are responsible for th
 ## Contributing
 
 Small, focused pull requests are welcome. Keep the scope to one provider and one feature, keep the UI dark/orange and emoji-free, and do not add a database or server-side storage — the no-storage design is the point. Run `npm run typecheck` and `npm run build` before opening a PR.
+
+## License
+
+No license file is included in this repository yet. Choose and include the license that actually applies before publishing — do not claim MIT licensing unless an MIT `LICENSE` file is included.
+
+---
+
+<p align="center">
+  <strong>CatboxAPI</strong>
+  <br>
+  A single-purpose guest uploader for catbox.moe — no account, no key, no storage.
+  <br><br>
+  <a href="https://github.com/raihan-rifat07/CatboxAPI">GitHub Repository</a>
+  <br>
+  <sub>Built with Next.js · React · TypeScript</sub>
+</p>

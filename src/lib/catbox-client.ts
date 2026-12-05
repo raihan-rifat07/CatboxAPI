@@ -7,8 +7,8 @@
 //
 // NOT yet verified live: catbox.moe times out (60s, no response) from this
 // VM's egress, and the cloud-browser confirmation is still pending. The
-// code follows the documented API exactly, but the provider is flagged
-// unverified in src/lib/providers.ts until a real upload succeeds.
+// code follows the documented API exactly; see README "Provider protocol"
+// for the verification status.
 
 const API_URL = (process.env.CATBOX_API_URL || "https://catbox.moe/user/api.php").replace(/\/$/, "");
 const TIMEOUT_MS = Number(process.env.CATBOX_TIMEOUT_MS || 120000);
