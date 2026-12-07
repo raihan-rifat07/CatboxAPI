@@ -383,8 +383,8 @@ Catbox has its own terms of service and abuse policy. You are responsible for th
 Small, focused pull requests are welcome. Keep the scope to one provider and one feature, keep the UI dark/orange and emoji-free, and do not add a database or server-side storage — the no-storage design is the point. Run `npm run typecheck` and `npm run build` before opening a PR.
 
 ## License
-
-No license file is included in this repository yet. Choose and include the license that actually applies before publishing — do not claim MIT licensing unless an MIT `LICENSE` file is included.
+Copyright (C) 2026 Raihan A. (raihan-rifat07).
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE for the full text.
 
 ---
 
