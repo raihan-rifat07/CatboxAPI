@@ -84,7 +84,7 @@ main{flex:1;width:100%;padding-top:88px}
 .remove-btn:active{transform:scale(.92);opacity:.7}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;font-weight:600;font-size:17px;letter-spacing:-.01em;transition:background-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease),opacity .2s var(--ease)}
 .button.primary{background:var(--accent);color:#fff;width:100%;margin-top:16px;min-height:52px}
-.button.primary:hover:not(:disabled){background:#e9e9ec}
+.button.primary:hover:not(:disabled){background:#e64d12}
 .button.primary:active:not(:disabled){transform:scale(.98);opacity:.85}
 .button.primary:disabled{background:var(--raised);color:var(--tertiary);cursor:not-allowed}
 .spin{animation:spin .9s linear infinite}

@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}<Toaster position="top-right" theme="system" /></body></html>;
+  return <html lang="en"><body>{children}<Toaster position="top-center" offset={{ top: 80 }} theme="system" /></body></html>;
 }
