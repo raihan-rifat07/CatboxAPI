@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { shortLinkStats, shortUrlFor } from "@/src/lib/shortener";
+import { methodNotAllowed } from "@/src/lib/api-response";
 
 export const runtime = "nodejs";
 
@@ -12,3 +13,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   const baseUrl = process.env.PUBLIC_BASE_URL || req.nextUrl.origin;
   return NextResponse.json({ ok: true, ...stats, shortUrl: shortUrlFor(baseUrl, stats.code) });
 }
+
+export const POST = () => methodNotAllowed("GET");
+export const PUT = POST;
+export const PATCH = POST;
+export const DELETE = POST;

@@ -35,7 +35,7 @@ Files go straight to [catbox.moe](https://catbox.moe) through its documented use
 - Honest errors: a blocked upload returns the exact reason and the `CATBOX_USERHASH` fix
 - Auto short link on upload, plus `POST /api/shorten` with optional custom alias
 - Click counting and stats per short link
-- Black-and-white UI, Lucide icons, no emoji, mobile-first
+- iOS-style dark UI with floating header/tab bar and the Catbox orange accent, Lucide icons, no emoji, mobile-first
 - No required environment variables
 
 ## API reference
@@ -68,7 +68,7 @@ Success response:
 
 | Status | Meaning |
 |---|---|
-| `400` | No file in the request, or an empty file |
+| `400` | No file in the request, an empty file, or a non-multipart body |
 | `413` | File is larger than 200 MB |
 | `502` | Catbox rejected or could not be reached — the message says why, including the HTTP 412 datacenter block and its `CATBOX_USERHASH` fix |
 
@@ -81,7 +81,7 @@ curl -X POST http://localhost:3000/api/shorten \
 # { "ok": true, "code": "mylink", "shortUrl": ".../s/mylink", "url": "...", "clicks": 0, ... }
 ```
 
-The same long URL always returns the same code. Aliases are 3–32 characters: letters, numbers, `-`, `_`.
+The same long URL always returns the same code (`201` when created, `200` when it already existed). Aliases are 3–32 characters: letters, numbers, `-`, `_`. URLs with embedded credentials are rejected so secrets cannot leak through stats. Unknown `/api/*` paths and wrong methods return JSON errors, not HTML.
 
 ### Examples
 

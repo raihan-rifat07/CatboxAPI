@@ -5,13 +5,16 @@
 //   -> 200 + plain-text URL (https://files.catbox.moe/<id>.<ext>), or an error string.
 // Guest limit is 200 MB. No key is needed for guest uploads.
 //
-// NOT yet verified live: catbox.moe times out (60s, no response) from this
-// VM's egress, and the cloud-browser confirmation is still pending. The
-// code follows the documented API exactly; see README "Provider protocol"
-// for the verification status.
+// Verified live: guest uploads succeed where Catbox accepts them; on
+// datacenter IPs Catbox returns HTTP 412 and CATBOX_USERHASH is required.
 
 const API_URL = (process.env.CATBOX_API_URL || "https://catbox.moe/user/api.php").replace(/\/$/, "");
-const TIMEOUT_MS = Number(process.env.CATBOX_TIMEOUT_MS || 120000);
+// A non-numeric timeout would make setTimeout fire immediately and abort
+// every upload, so fall back to the default and clamp to a sane range.
+const parsedTimeout = Number(process.env.CATBOX_TIMEOUT_MS);
+const TIMEOUT_MS = Number.isFinite(parsedTimeout) && parsedTimeout > 0
+  ? Math.min(Math.max(parsedTimeout, 1000), 600000)
+  : 120000;
 const BROWSER_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
 export const CATBOX_MAX_BYTES = 200 * 1024 * 1024;

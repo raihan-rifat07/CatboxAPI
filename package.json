@@ -2,7 +2,7 @@
   "name": "catbox-api",
   "version": "1.1.1",
   "private": true,
-  "description": "Catbox file uploader with short links included. Black-and-white UI.",
+  "description": "Catbox file uploader with short links included. iOS-style UI with Catbox orange accent.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

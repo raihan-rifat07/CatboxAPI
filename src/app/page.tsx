@@ -89,9 +89,13 @@ export default function Home() {
         <h2 className="section-label">API</h2>
         <pre className="code">{`const form = new FormData();
 form.set("file", file, file.name);
-const res = await fetch("/api/upload", { method: "POST", body: form });
+const res = await fetch("/api/upload", {
+  method: "POST",
+  body: form,
+});
 const data = await res.json();
-// { ok, shareUrl, directUrl, shortUrl, note }`}</pre>
+// { ok, shareUrl, directUrl,
+//   shortUrl, note }`}</pre>
         <p className="section-footnote">One POST, no auth. On datacenter hosts, set CATBOX_USERHASH on the server or Catbox returns HTTP 412.</p>
       </div>
     </section>

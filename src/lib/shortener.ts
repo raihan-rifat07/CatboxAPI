@@ -11,6 +11,7 @@ const DB_PATH = process.env.SHORTLINK_DB || path.join(process.cwd(), "data", "sh
 const CODE_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CODE_LENGTH = 6;
 const ALIAS_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
+const MAX_URL_LENGTH = 8192;
 
 export interface ShortLink {
   code: string;
@@ -18,20 +19,48 @@ export interface ShortLink {
   clicks: number;
   createdAt: string;
   lastClickedAt?: string | null;
+  /** True only when this call created the mapping (used for HTTP status). */
+  created?: boolean;
 }
 
-type Store = Record<string, { url: string; clicks: number; createdAt: string; lastClickedAt?: string }>;
+interface Entry {
+  url: string;
+  clicks: number;
+  createdAt: string;
+  lastClickedAt?: string;
+}
+
+// A Map (not a plain object) so codes like "constructor" or "__proto__"
+// can never resolve through Object.prototype and crash the redirect.
+type Store = Map<string, Entry>;
 
 let cache: Store | null = null;
 
+function isEntry(value: unknown): value is Entry {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Partial<Entry>;
+  return (
+    typeof entry.url === "string" &&
+    typeof entry.clicks === "number" &&
+    Number.isFinite(entry.clicks) &&
+    entry.clicks >= 0 &&
+    typeof entry.createdAt === "string" &&
+    (entry.lastClickedAt === undefined || typeof entry.lastClickedAt === "string")
+  );
+}
+
 function load(): Store {
   if (cache) return cache;
-  let store: Store = {};
+  const store: Store = new Map();
   try {
-    const parsed = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
-    if (parsed && typeof parsed === "object") store = parsed as Store;
+    const parsed: unknown = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (const [code, entry] of Object.entries(parsed)) {
+        if (isEntry(entry)) store.set(code, entry);
+      }
+    }
   } catch {
-    store = {};
+    // Missing or corrupt file: start empty rather than crash every request.
   }
   cache = store;
   return store;
@@ -40,7 +69,10 @@ function load(): Store {
 function save(): void {
   try {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    fs.writeFileSync(DB_PATH, JSON.stringify(cache, null, 2));
+    // Write-then-rename so a crash mid-write cannot corrupt the store.
+    const tmp = `${DB_PATH}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(cache ?? []), null, 2));
+    fs.renameSync(tmp, DB_PATH);
   } catch {
     // Read-only filesystem (serverless): keep serving from memory.
   }
@@ -54,14 +86,21 @@ function randomCode(): string {
 }
 
 function normalizeUrl(value: unknown): string {
+  if (typeof value !== "string" || value.trim().length > MAX_URL_LENGTH) {
+    throw new Error("A valid http(s) URL is required.");
+  }
   let parsed: URL;
   try {
-    parsed = new URL(String(value ?? "").trim());
+    parsed = new URL(value.trim());
   } catch {
     throw new Error("A valid http(s) URL is required.");
   }
   if (!["http:", "https:"].includes(parsed.protocol)) {
     throw new Error("Only http(s) URLs can be shortened.");
+  }
+  if (parsed.username || parsed.password) {
+    // Credentials in a short link would leak to anyone with the code/stats.
+    throw new Error("URLs with embedded credentials cannot be shortened.");
   }
   return parsed.toString();
 }
@@ -76,36 +115,38 @@ export function createShortLink(longUrl: unknown, alias?: unknown): ShortLink {
   const store = load();
 
   if (alias !== undefined && alias !== null && alias !== "") {
-    const custom = String(alias).trim();
-    if (!ALIAS_PATTERN.test(custom)) {
+    if (typeof alias !== "string" || !ALIAS_PATTERN.test(alias.trim())) {
       throw new Error("Alias must be 3-32 characters: letters, numbers, - or _.");
     }
-    if (store[custom] && store[custom].url !== url) {
+    const custom = alias.trim();
+    const existing = store.get(custom);
+    if (existing && existing.url !== url) {
       throw new Error("That alias is already taken.");
     }
-    if (!store[custom]) {
-      store[custom] = { url, clicks: 0, createdAt: new Date().toISOString() };
+    if (!existing) {
+      store.set(custom, { url, clicks: 0, createdAt: new Date().toISOString() });
       save();
+      const entry = store.get(custom)!;
+      return { code: custom, url, clicks: entry.clicks, createdAt: entry.createdAt, created: true };
     }
-    return { code: custom, url, clicks: store[custom].clicks, createdAt: store[custom].createdAt };
+    return { code: custom, url, clicks: existing.clicks, createdAt: existing.createdAt, created: false };
   }
 
-  const existing = Object.entries(store).find(([, entry]) => entry.url === url);
-  if (existing) {
-    const [code, entry] = existing;
-    return { code, url, clicks: entry.clicks, createdAt: entry.createdAt };
+  for (const [code, entry] of store) {
+    if (entry.url === url) {
+      return { code, url, clicks: entry.clicks, createdAt: entry.createdAt, created: false };
+    }
   }
 
   let code = randomCode();
-  while (store[code]) code = randomCode();
-  store[code] = { url, clicks: 0, createdAt: new Date().toISOString() };
+  while (store.has(code)) code = randomCode();
+  store.set(code, { url, clicks: 0, createdAt: new Date().toISOString() });
   save();
-  return { code, url, clicks: 0, createdAt: store[code].createdAt };
+  return { code, url, clicks: 0, createdAt: store.get(code)!.createdAt, created: true };
 }
 
 export function resolveShortLink(code: string): { url: string } | null {
-  const store = load();
-  const entry = store[code];
+  const entry = load().get(code);
   if (!entry) return null;
   entry.clicks += 1;
   entry.lastClickedAt = new Date().toISOString();
@@ -114,8 +155,7 @@ export function resolveShortLink(code: string): { url: string } | null {
 }
 
 export function shortLinkStats(code: string): ShortLink | null {
-  const store = load();
-  const entry = store[code];
+  const entry = load().get(code);
   if (!entry) return null;
   return {
     code,

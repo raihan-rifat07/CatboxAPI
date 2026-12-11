@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveShortLink } from "@/src/lib/shortener";
+import { methodNotAllowed } from "@/src/lib/api-response";
 
 export const runtime = "nodejs";
 
@@ -10,3 +11,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ cod
   if (!entry) return NextResponse.json({ ok: false, error: "Short link not found." }, { status: 404 });
   return NextResponse.redirect(entry.url, 302);
 }
+
+export const POST = () => methodNotAllowed("GET");
+export const PUT = POST;
+export const PATCH = POST;
+export const DELETE = POST;
