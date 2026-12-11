@@ -1,45 +1,108 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Upload, X } from "lucide-react";
-import { useState } from "react";
+import { Code, Globe, Info, Upload } from "lucide-react";
+
+const TABS = [
+  { id: "upload", label: "Upload", icon: Upload },
+  { id: "details", label: "Details", icon: Info },
+  { id: "api", label: "API", icon: Code },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+function scrollToSection(id: TabId) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  window.history.replaceState(null, "", `#${id}`);
+}
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<TabId>("upload");
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActive(TABS[TABS.length - 1].id);
+        return;
+      }
+      let current: TabId = TABS[0].id;
+      for (const tab of TABS) {
+        const el = document.getElementById(tab.id);
+        if (el && el.getBoundingClientRect().top <= 140) current = tab.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+
+  const onTabClick = (event: React.MouseEvent, id: TabId) => {
+    if (pathname !== "/") return; // let the link navigate home first
+    event.preventDefault();
+    setActive(id);
+    scrollToSection(id);
+  };
+
   return (
     <div className="app-shell">
-      <header className="nav-wrap">
-        <div className="nav-bar">
-          <Link href="/" className="brand" aria-label="Catbox home" onClick={() => setOpen(false)}>
-            <span className="brand-mark" aria-hidden="true">CB</span>
-            <span>Catbox</span>
-          </Link>
-          <nav className="nav-links" aria-label="Primary navigation">
-            <Link href="/#upload" className={pathname === "/" ? "nav-link active" : "nav-link"}>Upload</Link>
-            <a href="https://catbox.moe" target="_blank" rel="noreferrer" className="nav-link">catbox.moe</a>
-          </nav>
-          <div className="nav-actions">
-            <Link className="upload-nav" href="/#upload"><Upload size={16} strokeWidth={1.5}/> Upload</Link>
-            <button className="mobile-toggle" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X size={18} strokeWidth={1.5}/> : <Menu size={18} strokeWidth={1.5}/>}</button>
-          </div>
-        </div>
-        {open && (
-          <div className="mobile-menu">
-            <Link href="/#upload" onClick={() => setOpen(false)}>Upload a file</Link>
-            <a href="https://catbox.moe" target="_blank" rel="noreferrer">catbox.moe</a>
-          </div>
-        )}
+      <header className="float-header">
+        <Link href="/" className="brand" aria-label="Catbox home">
+          <span className="brand-mark" aria-hidden="true">CB</span>
+          <span>Catbox</span>
+        </Link>
       </header>
       <main>{children}</main>
-      <footer className="footer container">
+      <footer className="footer">
         <div className="footer-brand"><span className="brand-mark" aria-hidden="true">CB</span><span>Catbox</span></div>
         <p className="footer-copy">Catbox upload · direct link · short link included</p>
         <div className="footer-links">
           <a href="https://catbox.moe" target="_blank" rel="noreferrer">catbox.moe</a>
         </div>
       </footer>
+      <nav className="float-tabbar" aria-label="Sections">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <a
+            key={id}
+            href={`/#${id}`}
+            onClick={(event) => onTabClick(event, id)}
+            className={active === id && pathname === "/" ? "tab active" : "tab"}
+            aria-current={active === id && pathname === "/" ? "true" : undefined}
+          >
+            <Icon size={21} strokeWidth={1.9} aria-hidden="true" />
+            <span>{label}</span>
+          </a>
+        ))}
+        <a
+          className="tab"
+          href="https://catbox.moe"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="About Catbox (opens catbox.moe)"
+        >
+          <Globe size={21} strokeWidth={1.9} aria-hidden="true" />
+          <span>About</span>
+        </a>
+      </nav>
     </div>
   );
 }

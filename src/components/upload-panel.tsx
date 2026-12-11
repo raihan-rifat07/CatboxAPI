@@ -88,12 +88,7 @@ export function UploadPanel() {
   }
 
   return (
-    <div className="upload-card" id="upload">
-      <div className="upload-head">
-        <h2>Upload a file</h2>
-        <span className="upload-meta">200 MB max · any file type</span>
-      </div>
-      <p className="upload-sub">Files go straight to Catbox and stay there. Guest uploads work where Catbox accepts them; on datacenter hosts the server needs a CATBOX_USERHASH, and the error below will say so if it is missing.</p>
+    <div className="upload-card">
       <div
         className={`dropzone${dragging ? " dragging" : ""}${file ? " has-file" : ""}`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -103,13 +98,13 @@ export function UploadPanel() {
         <input ref={inputRef} hidden type="file" onChange={(e) => choose(e.target.files?.[0] || null)} />
         {file ? (
           <div className="selected-file">
-            <FileUp size={18} strokeWidth={1.5} className="selected-icon"/>
+            <span className="icon-tile"><FileUp size={17} strokeWidth={1.8}/></span>
             <div className="selected-text"><strong>{file.name}</strong><span>{formatSize(file.size)}</span></div>
-            <button className="icon-btn" onClick={() => { setFile(null); setStage("idle"); reset(); }} aria-label="Remove file"><X size={16} strokeWidth={1.5}/></button>
+            <button className="remove-btn" onClick={() => { setFile(null); setStage("idle"); reset(); }} aria-label="Remove file"><X size={16} strokeWidth={1.5}/></button>
           </div>
         ) : (
           <button className="drop-content" onClick={() => inputRef.current?.click()}>
-            <Upload size={18} strokeWidth={1.5}/>
+            <span className="drop-icon"><Upload size={24} strokeWidth={1.8}/></span>
             <strong>Choose a file or drag it here</strong>
             <span>Up to 200 MB · any file type</span>
           </button>
@@ -124,16 +119,20 @@ export function UploadPanel() {
           <span>{message}</span>
         </div>
       )}
-      {result?.shortUrl && (
-        <div className="share-result">
-          <div className="share-text"><span>Short link</span><a href={result.shortUrl} target="_blank" rel="noreferrer">{result.shortUrl}</a></div>
-          <button className="button ghost" onClick={() => void copy(result.shortUrl)}><Copy size={16} strokeWidth={1.5}/> Copy</button>
-        </div>
-      )}
-      {result?.directUrl && (
-        <div className="share-result">
-          <div className="share-text"><span>Direct link</span><a href={result.directUrl} target="_blank" rel="noreferrer">{result.directUrl}</a></div>
-          <button className="button ghost" onClick={() => void copy(result.directUrl)}><Copy size={16} strokeWidth={1.5}/> Copy</button>
+      {(result?.shortUrl || result?.directUrl) && (
+        <div className="receipt">
+          {result?.shortUrl && (
+            <div className="receipt-row">
+              <div className="share-text"><span>Short link</span><a href={result.shortUrl} target="_blank" rel="noreferrer">{result.shortUrl}</a></div>
+              <button className="copy-pill" onClick={() => void copy(result.shortUrl)}><Copy size={14} strokeWidth={2}/> Copy</button>
+            </div>
+          )}
+          {result?.directUrl && (
+            <div className="receipt-row">
+              <div className="share-text"><span>Direct link</span><a href={result.directUrl} target="_blank" rel="noreferrer">{result.directUrl}</a></div>
+              <button className="copy-pill" onClick={() => void copy(result.directUrl)}><Copy size={14} strokeWidth={2}/> Copy</button>
+            </div>
+          )}
         </div>
       )}
     </div>
