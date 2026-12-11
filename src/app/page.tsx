@@ -9,39 +9,33 @@ export default function Home() {
     <section className="hero">
       <div className="container hero-grid">
         <div>
-          <div className="eyebrow">// catbox.moe — guest uploader</div>
-          <h1>Drop a file.<br/>Get a <em>direct link.</em></h1>
-          <p className="hero-copy">Catbox, minus the clutter. Upload up to 200 MB with no account and no key, and walk away with a link you can hotlink anywhere.</p>
-          <div className="hero-badges">
-            <span className="mini-badge"><span className="mini-dot"/> no account</span>
-            <span className="mini-badge">no api key</span>
-            <span className="mini-badge">200 MB max</span>
-          </div>
+          <p className="eyebrow">catbox.moe guest uploader</p>
+          <h1>Drop a file, get a direct link</h1>
+          <p className="hero-copy">Files go straight to Catbox and stay there. No account where Catbox accepts guest uploads; on datacenter hosts the server uses a CATBOX_USERHASH instead.</p>
         </div>
-        <div className="stat-card">
-          <div className="stat-row"><span>guest cap</span><b className="orange">200 MB</b></div>
-          <div className="stat-row"><span>link type</span><b>direct file</b></div>
-          <div className="stat-row"><span>account</span><b>not needed</b></div>
-          <div className="stat-row"><span>api key</span><b>not needed</b></div>
-        </div>
+        <dl className="fact-list">
+          <div className="fact-row"><dt>Provider</dt><dd>catbox.moe</dd></div>
+          <div className="fact-row"><dt>File limit</dt><dd>200 MB</dd></div>
+          <div className="fact-row"><dt>Link type</dt><dd>Direct file</dd></div>
+          <div className="fact-row"><dt>Short link</dt><dd>Included with every upload</dd></div>
+        </dl>
       </div>
     </section>
 
-    <section className="section">
+    <section className="section upload-section">
       <div className="container"><UploadPanel/></div>
     </section>
 
     <section className="section">
       <div className="container">
         <div className="section-head">
-          <div className="eyebrow">// why catbox</div>
-          <h2>Small surface. Serious functionality.</h2>
-          <p>Each upload goes straight to the provider — no storage on this server.</p>
+          <h2>How an upload is stored</h2>
+          <p>One provider, no copies on this server. If Catbox refuses an upload, the error says exactly why.</p>
         </div>
         <div className="feature-grid">
-          <article className="feature-card"><span className="feature-num">01</span><div className="feature-icon"><ShieldCheck size={18}/></div><h3>Guest upload, no key</h3><p>Catbox needs no account and no API key — the documented user API, proxied through /api/upload.</p></article>
-          <article className="feature-card"><span className="feature-num">02</span><div className="feature-icon"><Link2 size={18}/></div><h3>Direct links</h3><p>Every upload returns a direct files.catbox.moe link you can hotlink, embed or download as bytes.</p></article>
-          <article className="feature-card"><span className="feature-num">03</span><div className="feature-icon"><Package size={18}/></div><h3>200 MB files</h3><p>The biggest guest cap of the three mirrors — any file type, up to 200 MB.</p></article>
+          <article className="feature"><ShieldCheck size={18} strokeWidth={1.5}/><h3>Straight to Catbox</h3><p>The file is proxied to the documented Catbox user API and stored on files.catbox.moe, where it stays unless inactive or abuse-reported.</p></article>
+          <article className="feature"><Package size={18} strokeWidth={1.5}/><h3>200 MB, any type</h3><p>Images, video, audio, documents, archives. The only check up front is the 200 MB Catbox guest cap.</p></article>
+          <article className="feature"><Link2 size={18} strokeWidth={1.5}/><h3>Short link included</h3><p>Every upload also returns a short /s/ link on this domain that redirects to the file, with click stats.</p></article>
         </div>
       </div>
     </section>
@@ -49,14 +43,14 @@ export default function Home() {
     <section className="section">
       <div className="container">
         <div className="section-head">
-          <div className="eyebrow">// api</div>
-          <h2>One POST. No auth.</h2>
-          <p>Use it from your own apps.</p>
+          <h2>API</h2>
+          <p>One POST, no auth. On datacenter hosts, set CATBOX_USERHASH on the server or Catbox returns HTTP 412.</p>
         </div>
         <pre className="code">{`const form = new FormData();
 form.set("file", file, file.name);
 const res = await fetch("/api/upload", { method: "POST", body: form });
-const data = await res.json(); // { ok, shareUrl, directUrl, note }`}</pre>
+const data = await res.json();
+// { ok, shareUrl, directUrl, shortUrl, note }`}</pre>
       </div>
     </section>
   </SiteShell>;

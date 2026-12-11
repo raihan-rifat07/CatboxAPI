@@ -2,7 +2,7 @@
   "name": "catbox-api",
   "version": "1.1.1",
   "private": true,
-  "description": "A dark, mono guest uploader for catbox.moe — huge type, orange accent, stat card, Sfile-inspired but its own design.",
+  "description": "Catbox file uploader with short links included. Black-and-white UI.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

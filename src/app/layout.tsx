@@ -3,8 +3,8 @@ import { Toaster } from "sileo";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Catbox — Share files with a cleaner interface",
-  description: "Permanent-ish file host — catbox.moe. Guest upload, no account, no API key.",
+  title: "Catbox — Drop a file, get a direct link",
+  description: "Catbox file upload, up to 200 MB, with a short link included. Guest upload where Catbox accepts it; CATBOX_USERHASH on datacenter hosts.",
   keywords: ["file sharing", "Catbox", "file uploader"],
   icons: { icon: "/favicon.svg", apple: "/icon.svg" },
 };
