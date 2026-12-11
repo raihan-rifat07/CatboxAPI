@@ -16,7 +16,7 @@ export const POST = withStats("catbox", "/api/upload", async (req: NextRequest) 
     }
     const filename = (file as File).name || "upload";
     if (file.size > CATBOX_MAX_BYTES) return NextResponse.json({ ok: false, error: "Catbox guest limit is 200 MB per file." }, { status: 413 });
-    const result = await catboxUpload({ file, filename });
+    const result = await catboxUpload({ file, filename, userHash: process.env.CATBOX_USERHASH || undefined });
     // Auto-shorten: every successful upload also gets a /s/:code link.
     let shortUrl: string | null = null;
     try {

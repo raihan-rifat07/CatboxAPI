@@ -44,7 +44,14 @@ export async function catboxUpload(opts: { file: Blob; filename: string; userHas
     throw new Error(`Catbox request failed: ${e instanceof Error ? e.message : "network error"}`);
   }
   const text = (await res.text()).trim();
-  if (!res.ok) throw new Error(`Catbox returned HTTP ${res.status}: ${text.slice(0, 200)}`);
+  if (!res.ok) {
+    // Catbox rejects anonymous uploads from datacenter IPs (Vercel etc.)
+    // with HTTP 412 "Invalid uploader" — a free account userhash fixes it.
+    if (res.status === 412 || /invalid uploader/i.test(text)) {
+      throw new Error("Catbox rejected the upload (Invalid uploader). Anonymous uploads are blocked from this server IP — set CATBOX_USERHASH (free account at catbox.moe) in the environment.");
+    }
+    throw new Error(`Catbox returned HTTP ${res.status}: ${text.slice(0, 200)}`);
+  }
   if (!/^https:\/\/files\.catbox\.moe\//.test(text)) {
     throw new Error(`Catbox returned an unexpected response: ${text.slice(0, 200)}`);
   }
